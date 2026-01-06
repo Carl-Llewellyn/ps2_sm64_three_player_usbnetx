@@ -5,6 +5,7 @@
 // have an appropriate header.
 
 #include <ultra64.h>
+#include "config.h"
 #include "macros.h"
 
 

@@ -19,6 +19,8 @@
 #include "segment2.h"
 #include "segment_symbols.h"
 #include "thread6.h"
+#include "usb_net.h"
+#include "usb_comm.h"
 #include <prevent_bss_reordering.h>
 
 // FIXME: I'm not sure all of these variables belong in this file, but I don't
@@ -39,9 +41,9 @@ OSMesg D_80339CD4;
 struct VblankHandler gGameVblankHandler;
 uintptr_t gPhysicalFrameBuffers[3];
 uintptr_t gPhysicalZBuffer;
-void *D_80339CF0;
+void *gMarioAnimsMemAlloc[MAX_PLAYERS];
 void *D_80339CF4;
-struct MarioAnimation D_80339D10;
+struct MarioAnimation gMarioAnimsBuf[MAX_PLAYERS];
 struct MarioAnimation gDemo;
 UNUSED u8 filler80339D30[0x90];
 
@@ -489,7 +491,7 @@ void read_controller_inputs(void) {
     }
     run_demo_inputs();
 
-    for (i = 0; i < 2; i++) {
+    for (i = 0; i < MAX_PLAYERS; i++) {
         struct Controller *controller = &gControllers[i];
 
         // if we're receiving inputs, update the controller struct
@@ -514,21 +516,17 @@ void read_controller_inputs(void) {
         }
     }
 
-    // For some reason, player 1's inputs are copied to player 3's port. This
-    // potentially may have been a way the developers "recorded" the inputs
-    // for demos, despite record_demo existing.
-    gPlayer3Controller->rawStickX = gPlayer1Controller->rawStickX;
-    gPlayer3Controller->rawStickY = gPlayer1Controller->rawStickY;
-    gPlayer3Controller->stickX = gPlayer1Controller->stickX;
-    gPlayer3Controller->stickY = gPlayer1Controller->stickY;
-    gPlayer3Controller->stickMag = gPlayer1Controller->stickMag;
-    gPlayer3Controller->buttonPressed = gPlayer1Controller->buttonPressed;
-    gPlayer3Controller->buttonDown = gPlayer1Controller->buttonDown;
+    // USB comm test: hold L+R+Z on controller 1 to drive P3 left via packet parse.
+    if ((gControllers[0].buttonDown & (L_TRIG | R_TRIG | Z_TRIG)) == (L_TRIG | R_TRIG | Z_TRIG)) {
+        usb_comm_test_inject_p3_left();
+    }
+
+    usb_update();
 }
 
 // initialize the controller structs to point at the OSCont information.
 void init_controllers(void) {
-    s16 port, cont;
+    s16 port;
 
     // set controller 1 to point to the set of status/pads for input 1 and
     // init the controllers.
@@ -540,29 +538,24 @@ void init_controllers(void) {
     // save pak detection?
     gEepromProbe = osEepromProbe(&gSIEventMesgQueue);
 
-    // loop over the 4 ports and link the controller structs to the appropriate
-    // status and pad. Interestingly, although there are pointers to 3 controllers,
-    // only 2 are connected here. The third seems to have been reserved for debug
-    // purposes and was never connected in the retail ROM, thus gPlayer3Controller
-    // cannot be used, despite being referenced in various code.
-    for (cont = 0, port = 0; port < 4 && cont < 2; port++) {
-        // is controller plugged in?
-        if (gControllerBits & (1 << port)) {
-            // the game allows you to have just 1 controller plugged
-            // into any port in order to play the game. this was probably
-            // so if any of the ports didn't work, you can have controllers
-            // plugged into any of them and it will work.
+    // loop over the first 3 ports and link the controller structs to the appropriate
+    // status and pad.
+    for (port = 0; port < MAX_PLAYERS; port++) {
+        gControllers[port].statusData = &gControllerStatuses[port];
 #ifdef VERSION_SH
-            gControllers[cont].port = port;
+        gControllers[port].port = port;
 #endif
-            gControllers[cont].statusData = &gControllerStatuses[port];
-            gControllers[cont++].controllerData = &gControllerPads[port];
+        if (gControllerBits & (1 << port)) {
+            gControllers[port].controllerData = &gControllerPads[port];
+        } else {
+            gControllers[port].controllerData = NULL;
         }
     }
 }
 
 void setup_game_memory(void) {
     UNUSED u8 pad[8];
+    s32 i;
 
     set_segment_base_addr(0, (void *) 0x80000000);
     osCreateMesgQueue(&D_80339CB8, &D_80339CD4, 1);
@@ -571,9 +564,13 @@ void setup_game_memory(void) {
     gPhysicalFrameBuffers[0] = VIRTUAL_TO_PHYSICAL(gFrameBuffer0);
     gPhysicalFrameBuffers[1] = VIRTUAL_TO_PHYSICAL(gFrameBuffer1);
     gPhysicalFrameBuffers[2] = VIRTUAL_TO_PHYSICAL(gFrameBuffer2);
-    D_80339CF0 = main_pool_alloc(0x4000, MEMORY_POOL_LEFT);
-    set_segment_base_addr(17, (void *) D_80339CF0);
-    func_80278A78(&D_80339D10, gMarioAnims, D_80339CF0);
+    for (i = 0; i < MAX_PLAYERS; i++) {
+        gMarioAnimsMemAlloc[i] = main_pool_alloc(0x4000, MEMORY_POOL_LEFT);
+        if (i == 0) {
+            set_segment_base_addr(17, (void *) gMarioAnimsMemAlloc[i]);
+        }
+        func_80278A78(&gMarioAnimsBuf[i], gMarioAnims, gMarioAnimsMemAlloc[i]);
+    }
     D_80339CF4 = main_pool_alloc(2048, MEMORY_POOL_LEFT);
     set_segment_base_addr(24, (void *) D_80339CF4);
     func_80278A78(&gDemo, gDemoInputs, D_80339CF4);

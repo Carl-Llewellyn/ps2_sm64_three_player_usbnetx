@@ -22,7 +22,7 @@
 #include "save_file.h"
 #include "level_table.h"
 
-struct SpawnInfo gPlayerSpawnInfos[1];
+struct SpawnInfo gPlayerSpawnInfos[MAX_PLAYERS];
 struct GraphNode *D_8033A160[0x100];
 struct Area gAreaData[8];
 

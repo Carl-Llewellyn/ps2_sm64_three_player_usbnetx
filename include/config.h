@@ -27,6 +27,9 @@
 #define SCREEN_WIDTH 320
 #define SCREEN_HEIGHT 240
 
+// Player count for local Mario instances.
+#define MAX_PLAYERS 3
+
 // Border Height Define for NTSC Versions
 #ifdef TARGET_N64
 #ifndef VERSION_EU
