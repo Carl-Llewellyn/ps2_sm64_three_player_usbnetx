@@ -129,6 +129,7 @@ typedef struct {
 #define CONT_RIGHT  0x0100
 #define CONT_L      0x0020
 #define CONT_R      0x0010
+#define CONT_SELECT 0x0040
 #define CONT_E      0x0008
 #define CONT_D      0x0004
 #define CONT_C      0x0002
@@ -142,6 +143,7 @@ typedef struct {
 #define R_TRIG		CONT_R
 #define Z_TRIG		CONT_G
 #define START_BUTTON	CONT_START
+#define SELECT_BUTTON	CONT_SELECT
 #define U_JPAD		CONT_UP
 #define L_JPAD		CONT_LEFT
 #define R_JPAD		CONT_RIGHT

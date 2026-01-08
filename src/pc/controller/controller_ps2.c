@@ -30,6 +30,7 @@ static struct {
     { R_TRIG,       PAD_R2     },
     { Z_TRIG,       PAD_L1     },
     { Z_TRIG,       PAD_R1,    },
+    { SELECT_BUTTON, PAD_SELECT },
     { START_BUTTON, PAD_START  },
     { L_CBUTTONS,   PAD_LEFT   },
     { R_CBUTTONS,   PAD_RIGHT  },

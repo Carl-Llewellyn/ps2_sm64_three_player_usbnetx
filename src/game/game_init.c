@@ -20,7 +20,6 @@
 #include "segment_symbols.h"
 #include "thread6.h"
 #include "usb_net.h"
-#include "usb_comm.h"
 #include <prevent_bss_reordering.h>
 
 // FIXME: I'm not sure all of these variables belong in this file, but I don't
@@ -514,11 +513,6 @@ void read_controller_inputs(void) {
             controller->stickY = 0;
             controller->stickMag = 0;
         }
-    }
-
-    // USB comm test: hold L+R+Z on controller 1 to drive P3 left via packet parse.
-    if ((gControllers[0].buttonDown & (L_TRIG | R_TRIG | Z_TRIG)) == (L_TRIG | R_TRIG | Z_TRIG)) {
-        usb_comm_test_inject_p3_left();
     }
 
     usb_update();
