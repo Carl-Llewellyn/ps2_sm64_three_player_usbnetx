@@ -19,6 +19,8 @@
 #include "gfx/gfx_sdl.h"
 #include "gfx/gfx_ps2.h"
 
+#include "usb.h"
+
 #include "audio/audio_api.h"
 #include "audio/audio_wasapi.h"
 #include "audio/audio_pulse.h"
@@ -149,13 +151,13 @@ void reset_IOP() {
 
 static void prepare_IOP() {
     reset_IOP();
-    SifInitRpc(0);
+    SifLoadFileInit();
     sbv_patch_enable_lmb();
     sbv_patch_disable_prefix_check();
 }
 
 static void init_drivers() {
-	init_ps2_filesystem_driver();
+	init_ps2_filesystem_driver();//this calls the USB stack.. so don't call it elsewhere
     ps2_memcard_init();
 }
 
@@ -178,6 +180,8 @@ void main_func(void) {
 #ifdef TARGET_PS2
     prepare_IOP();
     init_drivers();
+    usb_init();
+
 #endif
 
     main_pool_init(pool, pool + sizeof(pool) / sizeof(pool[0]));

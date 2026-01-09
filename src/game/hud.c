@@ -478,5 +478,4 @@ void render_hud(void) {
         }
     }
 
-    usb_draw_overlay();
 }
