@@ -37,7 +37,7 @@ static u32 sParseIndex = 0;
 static int sRemoteSema = -1;
 #endif
 
-// ---- endian-safe readers (protocol is big-endian on the wire) ----
+// endian-safe readers protocol is big-endian usb
 static inline u16 read_be_u16(const u8 *p) {
     return (u16)(((u16)p[0] << 8) | (u16)p[1]);
 }
@@ -154,7 +154,6 @@ void usb_comm_consume_bytes(const u8 *data, u32 len) {
                 s8  stick_x = (s8)pkt.b[SM64_USB_O_STICK_X];
                 s8  stick_y = (s8)pkt.b[SM64_USB_O_STICK_Y];
 
-                // Store packet however your code expects (example assumes your existing store takes fields)
                 usb_comm_store_decoded(pid, buttons, stick_x, stick_y, x, y, z);
             }
 
