@@ -569,6 +569,41 @@ endif
 
 ifeq ($(TARGET_PS2),1)
 
+PS2SDKSRC ?= $(PS2SDK)
+PS2SDK_SRC_CANDIDATES := \
+	$(PS2SDKSRC) \
+	$(abspath $(CURDIR)/../ps2_usb_pico/ps2sdk) \
+	$(abspath $(CURDIR)/../pico_usb/ps2sdk) \
+	$(abspath $(CURDIR)/../ps2sdk) \
+	/workspace/ps2_usb_pico/ps2sdk \
+	/workspace/pico_usb/ps2sdk \
+	/workspace/ps2sdk
+PS2SDKSRC := $(firstword $(foreach d,$(PS2SDK_SRC_CANDIDATES),$(if $(wildcard $(d)/iop/Rules.make),$(d),)))
+
+CDC_BRIDGE_DIR_CANDIDATES := \
+	$(abspath $(CURDIR)/../pico_usb/ps2_cdc_bridge) \
+	/workspace/pico_usb/ps2_cdc_bridge
+CDC_BRIDGE_DIR := $(firstword $(foreach d,$(CDC_BRIDGE_DIR_CANDIDATES),$(if $(wildcard $(d)/Makefile),$(d),)))
+CDC_BRIDGE_IRX := $(CDC_BRIDGE_DIR)/irx/cdc_bridge.irx
+CDC_BRIDGE_IRX_C := src/game/cdc_bridge_irx.c
+
+ifneq ($(PS2SDKSRC),)
+ifneq ($(CDC_BRIDGE_DIR),)
+$(CDC_BRIDGE_IRX): $(wildcard $(CDC_BRIDGE_DIR)/src/*.c) \
+	$(wildcard $(CDC_BRIDGE_DIR)/src/*.h) \
+	$(CDC_BRIDGE_DIR)/Makefile \
+	$(CDC_BRIDGE_DIR)/src/imports.lst
+	$(MAKE) -C $(CDC_BRIDGE_DIR) PS2SDKSRC=$(PS2SDKSRC) PS2SDK=$(PS2SDK)
+
+$(CDC_BRIDGE_IRX_C): $(CDC_BRIDGE_IRX)
+	$(PS2SDK)/bin/bin2c $< $@ cdc_bridge_irx
+else
+$(warning ps2_cdc_bridge source not found; skipping IOP rebuild/embed. Mount ps2/pico_usb as /workspace/pico_usb.)
+endif
+else
+$(warning PS2SDKSRC not found; skipping IOP rebuild/embed. Set PS2SDKSRC to a full ps2sdk source tree.)
+endif
+
 $(BUILD_DIR)/ps2_icon.c: $(PS2_ICON)
 	$(PS2SDK)/bin/bin2c $^ $@ ps2_icon_data
 

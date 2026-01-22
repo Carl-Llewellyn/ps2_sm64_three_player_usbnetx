@@ -19,7 +19,7 @@
 #include "segment2.h"
 #include "segment_symbols.h"
 #include "thread6.h"
-#include "usb_net.h"
+#include "usb.h"
 #include <prevent_bss_reordering.h>
 
 // FIXME: I'm not sure all of these variables belong in this file, but I don't

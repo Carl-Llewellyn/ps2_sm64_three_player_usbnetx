@@ -11,6 +11,8 @@
 
 #include "usb_comm.h"
 #include "sm64_usb_protocol.h"
+#include "object_list_processor.h"
+#include "level_update.h"
 #include <delaythread.h>
 #include <loadfile.h>
 #define RPC_PKT_SIZE 320
@@ -21,6 +23,7 @@ int bind = 0;
 int cdc_ret = -1;
 int write_err = -1;
 int last_written = -1;
+static u8 sLastTxHeader[4];
 
 static void print_int(const char *prefix, int val, int x, int y) {
     snprintf(gBuf, sizeof(gBuf), "%s %d", prefix, val);
@@ -48,6 +51,15 @@ static inline void write_be32(u8 *p, u32 v) {
     p[1] = (u8)(v >> 16);
     p[2] = (u8)(v >> 8);
     p[3] = (u8)(v);
+}
+
+static inline void write_be_f32(u8 *p, f32 v) {
+    union {
+        f32 f;
+        u32 u;
+    } u;
+    u.f = v;
+    write_be32(p, u.u);
 }
 
 // bind the cdc rpc. The timer might be overkill but I think it's required as it can take a bit of time for the IOP to spin up the irx modules.
@@ -131,20 +143,21 @@ static void usb_poll_rx(void) {
 }
 
 // send our state over the usb
-static void usb_send_p1_state(const struct Controller *c) {
-    if (!c) return;
+static void usb_send_p1_state(const struct Controller *c, const struct MarioState *mstate) {
+    int i = 0;
+    if (!c || !mstate) return;
 
     u8 raw[SM64_USB_PACKET_SIZE];
     memset(raw, 0, sizeof(raw));
-
+    
     raw[0] = SM64_USB_SYNC0;
     raw[1] = SM64_USB_SYNC1;
     raw[2] = SM64_USB_VERSION;
     raw[3] = 0xFF;
 
-    write_be32(&raw[4],  0);
-    write_be32(&raw[8],  0);
-    write_be32(&raw[12], 0);
+    write_be_f32(&raw[4],  mstate->pos[0]);
+    write_be_f32(&raw[8],  mstate->pos[1]);
+    write_be_f32(&raw[12], mstate->pos[2]);
 
     write_be16(&raw[16], (u16)c->buttonDown);
     raw[18] = (u8)c->rawStickX;
@@ -164,12 +177,15 @@ void usb_init(void) {
 }
 
 void usb_update(void) {
+    if (gCurrLevelNum == LEVEL_NONE || gMarioObject == NULL) {
+        return;
+    }
     print_int("Bound: ", bind, 0, 0);
     print_int("last_written: ", last_written, 0, 20);
     print_int("write_err: ", write_err, 0, 40);
-    print_int("cdc_ret: ", cdc_ret, 0, 60);
-
+    //print_int("cdc_ret: ", cdc_ret, 0, 60);
+    //print_int("vers: ", 1, 0, 90);
     usb_poll_rx();
     usb_comm_apply_remote_inputs();
-    usb_send_p1_state(&gControllers[0]);
+    usb_send_p1_state(&gControllers[0], &gMarioStates[0]);
 }

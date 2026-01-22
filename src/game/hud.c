@@ -7,7 +7,6 @@
 #include "level_update.h"
 #include "camera.h"
 #include "print.h"
-#include "usb_net.h"
 #include "ingame_menu.h"
 #include "hud.h"
 #include "segment2.h"
