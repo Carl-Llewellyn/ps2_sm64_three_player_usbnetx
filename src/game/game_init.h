@@ -24,9 +24,9 @@ struct DemoInput
     u8 buttonMask;
 };
 
-extern struct Controller gControllers[3];
-extern OSContStatus gControllerStatuses[4];
-extern OSContPad gControllerPads[4];
+extern struct Controller gControllers[MAX_PLAYERS];
+extern OSContStatus gControllerStatuses[MAX_PLAYERS];
+extern OSContPad gControllerPads[MAX_PLAYERS];
 extern OSMesgQueue gGameVblankQueue;
 extern OSMesgQueue D_80339CB8;
 extern OSMesg D_80339CD0;

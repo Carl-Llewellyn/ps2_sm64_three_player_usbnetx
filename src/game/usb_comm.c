@@ -273,7 +273,9 @@ void usb_comm_apply_remote_inputs(void) {
                                        sRemoteStates[player_id].buttons,
                                        sRemoteStates[player_id].stick_x,
                                        sRemoteStates[player_id].stick_y);
+#if SM64_USB_APPLY_REMOTE_POS
             usb_comm_apply_remote_position(slot, &sRemoteStates[player_id]);
+#endif
         }
     }
 

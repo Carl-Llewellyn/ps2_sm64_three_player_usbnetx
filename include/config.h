@@ -27,8 +27,11 @@
 #define SCREEN_WIDTH 320
 #define SCREEN_HEIGHT 240
 
-// Player count for local Mario instances.
-#define MAX_PLAYERS 3
+// Player count for local Mario instances, controller slots, and USB player slots.
+#define MAX_PLAYERS 2
+
+// If false, USB packets only apply buttons/stick (ignore x/y/z position).
+#define SM64_USB_APPLY_REMOTE_POS 0
 
 // Border Height Define for NTSC Versions
 #ifdef TARGET_N64

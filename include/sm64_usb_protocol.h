@@ -3,10 +3,12 @@
 
 #include <PR/ultratypes.h>
 
+#include "config.h"
+
 #define SM64_USB_SYNC0        0x53 /* 'S' */ //tbh should prob add crc here as well...
 #define SM64_USB_SYNC1        0x4D /* 'M' */
 #define SM64_USB_VERSION      1
-#define SM64_USB_MAX_PLAYERS  4
+#define SM64_USB_MAX_PLAYERS  MAX_PLAYERS
 
 // wwire size is fixed and MUST NOT depend on compiler packing/alignment.
 #define SM64_USB_PACKET_SIZE  22

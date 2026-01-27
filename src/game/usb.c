@@ -183,7 +183,7 @@ void usb_update(void) {
     print_int("Bound: ", bind, 0, 0);
     print_int("last_written: ", last_written, 0, 20);
     print_int("write_err: ", write_err, 0, 40);
-    //print_int("cdc_ret: ", cdc_ret, 0, 60);
+    print_int("cdc_ret: ", cdc_ret, 0, 60);
     //print_int("vers: ", 1, 0, 90);
     usb_poll_rx();
     usb_comm_apply_remote_inputs();

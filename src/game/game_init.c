@@ -24,13 +24,13 @@
 
 // FIXME: I'm not sure all of these variables belong in this file, but I don't
 // know of a good way to split them
-struct Controller gControllers[3];
+struct Controller gControllers[MAX_PLAYERS];
 struct SPTask *gGfxSPTask;
 Gfx *gDisplayListHead;
 u8 *gGfxPoolEnd;
 struct GfxPool *gGfxPool;
-OSContStatus gControllerStatuses[4];
-OSContPad gControllerPads[4];
+OSContStatus gControllerStatuses[MAX_PLAYERS];
+OSContPad gControllerPads[MAX_PLAYERS];
 u8 gControllerBits;
 s8 gEepromProbe;
 OSMesgQueue gGameVblankQueue;
@@ -53,9 +53,17 @@ static u16 sCurrFBNum = 0;
 u16 frameBufferIndex = 0;
 void (*D_8032C6A0)(void) = NULL;
 struct Controller *gPlayer1Controller = &gControllers[0];
+#if MAX_PLAYERS > 1
 struct Controller *gPlayer2Controller = &gControllers[1];
+#else
+struct Controller *gPlayer2Controller = &gControllers[0];
+#endif
 // probably debug only, see note below
+#if MAX_PLAYERS > 2
 struct Controller *gPlayer3Controller = &gControllers[2];
+#else
+struct Controller *gPlayer3Controller = &gControllers[0];
+#endif
 struct DemoInput *gCurrDemoInput = NULL; // demo input sequence
 u16 gDemoInputListID = 0;
 struct DemoInput gRecordedDemoInput = { 0 }; // possibly removed in EU. TODO: Check
